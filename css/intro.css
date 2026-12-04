@@ -26,8 +26,6 @@
 
 .intro-stage {
   position: absolute; inset: 0; z-index: 1;
-  transform: translateZ(0);       /* own layer: some mobile GPUs drew the CRT under the field */
-  will-change: transform;
   display: flex; align-items: flex-end; justify-content: center;
   padding-bottom: max(2.5vh, 12px);
 }
@@ -37,15 +35,11 @@
   width: min(620px, 56vw, calc(54vh * 520 / 440));
   width: min(620px, 56vw, calc(54dvh * 520 / 440));
   aspect-ratio: 520 / 440;
-  opacity: 0;
-  transform: translate3d(0, 2.5%, 0);
-  transition: opacity .4s ease-out, transform .7s cubic-bezier(.2, .8, .3, 1);
+  /* No fade-in: an animated opacity layer here was sometimes left unpainted under the field. */
 }
 @media (max-width: 700px) {
-  /* no fade-in on phones: mobile compositors could leave the faded layer unpainted */
-  .crt { width: min(98vw, calc(52dvh * 520 / 440)); opacity: 1; transform: none; transition: none; }
+  .crt { width: min(98vw, calc(52dvh * 520 / 440)); }
 }
-#intro.intro-on .crt { opacity: 1; transform: none; }
 .crt-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 
 /* LEDs light up at power-on */

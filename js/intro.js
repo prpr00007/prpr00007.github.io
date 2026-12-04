@@ -132,6 +132,7 @@
 
   let timers = [];
   let running = false;
+  let waiting = false;             // boot text finished; waiting for a key / tap
   let onKey = null;
   let onTap = null;
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -196,7 +197,7 @@
       'mounting /music ..... ok',
       'loading dreams ...',
       '',
-      'press any key',
+      matchMedia('(pointer: coarse)').matches ? 'tap to enter' : 'press any key',
     ];
   }
 
@@ -246,13 +247,14 @@
     skipBtn.type = 'button';
     skipBtn.addEventListener('click', e => { e.stopPropagation(); skip(); });
     host.appendChild(skipBtn);
-    // tapping the scene also skips (handy on phones)
-    onTap = e => { if (!skipBtn.contains(e.target)) skip(); };
+    // a click / tap anywhere on the scene enters
+    onTap = e => { if (!skipBtn.contains(e.target)) enter(); };
     host.addEventListener('pointerdown', onTap);
 
     onKey = e => {
-      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); skip(); return; }
-      if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) skip();   // "press any key"
+      if (e.key === 'Escape') { e.preventDefault(); skip(); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Enter' || e.key === ' ' || (e.key && e.key.length === 1)) { e.preventDefault(); enter(); }   // "press any key"
     };
     addEventListener('keydown', onKey, true);
     return host;
@@ -263,9 +265,8 @@
     const host = build();
     if (!host) return;
     running = true;
+    waiting = false;
     OS.emit('intro:start');
-    try { OS.sound.play('startup'); } catch {}
-    later(7000, () => { if (running) cleanup(); });   // hard safety net
 
     const pre = host.querySelector('.crt-text');
     const text = bootLines().join('\n');
@@ -273,17 +274,36 @@
     if (OS.reduceMotion()) {
       if (pre) pre.textContent = text;
       host.classList.add('intro-on', 'intro-power', 'intro-done-typing');
-      later(900, () => fadeOut(450));
+      waiting = true;
       return;
     }
     void host.offsetWidth;           // flush styles (rAF would stall in a background tab)
     later(30, () => host.classList.add('intro-on'));
     later(260, () => host.classList.add('intro-power'));
     const typed = pre ? typeOut(pre, text, 420) : 1800;
-    const zoomAt = Math.min(2050, Math.max(1700, typed + 120));
-    later(zoomAt - 140, () => host.classList.add('intro-done-typing'));
-    later(zoomAt, zoomIn);
-    later(zoomAt + 420, () => fadeOut(560));
+    later(typed + 60, () => { host.classList.add('intro-done-typing'); waiting = true; });
+  }
+
+  // The visitor pressed a key or tapped: chime, dive into the screen, reveal the desktop.
+  // Before the boot text finishes, the first press just finishes it.
+  function enter() {
+    if (!running) return;
+    const host = root();
+    if (!host || host.classList.contains('intro-fading') || host.classList.contains('intro-zoom')) return;
+    if (!waiting) {
+      clearTimers();
+      const pre = host.querySelector('.crt-text');
+      if (pre) pre.textContent = bootLines().join('\n');
+      host.classList.add('intro-on', 'intro-power', 'intro-done-typing');
+      waiting = true;
+      return;
+    }
+    waiting = false;
+    clearTimers();
+    try { OS.sound.unlock?.(); OS.sound.play('startup'); } catch {}
+    if (OS.reduceMotion()) { fadeOut(450); return; }
+    zoomIn();
+    later(420, () => fadeOut(560));
   }
 
   function skip() {
