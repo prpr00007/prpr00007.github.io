@@ -28,7 +28,7 @@
   /* ── Settings (persisted per visitor) ──────────────── */
 
   const THEMES = ['field', 'wizard', 'riso', 'phantom'];
-  const DEFAULTS = { theme: 'field', sounds: false, introSeen: false };
+  const DEFAULTS = { theme: 'field', sounds: true, introSeen: false };
   const KEY = 'prabu-os:';
   const store = {
     get(k) { try { const v = localStorage.getItem(KEY + k); return v == null ? undefined : JSON.parse(v); } catch { return undefined; } },
