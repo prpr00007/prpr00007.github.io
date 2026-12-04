@@ -1,0 +1,146 @@
+/* ── Base: reset, theme tokens, shared widgets ───────────── */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+
+/*
+ * Themes — switched with <html data-theme="…">. Every colour in the site
+ * should come from these tokens so a theme change re-tints everything.
+ *
+ *  sky-*      wallpaper sky gradient (top → horizon haze)
+ *  ground-*   grass / moss / paper ground
+ *  term-*     "terminal" windows: flat blue panels with mono text
+ *  paper-*    "paper" windows: cracked pale paper with serif text
+ *  riso       hot riso-print ink used for marks, highlights, selection
+ *  chrome-*   mirror-sphere / metal stops
+ *  beige-*    old computer plastic
+ */
+:root,
+[data-theme="field"] {
+  --sky-top: #0b3bd6;  --sky-mid: #2a62ea;  --sky-haze: #b9cdf2;
+  --ground-1: #4f9a2c; --ground-2: #8cc653; --ground-3: #2f6a1c;
+  --term-bg: #1530c8;  --term-fg: #f3f6ff;  --term-dim: #9db1ff;  --term-hi: #7dfcff;  --term-line: rgba(243, 246, 255, .75);
+  --paper-bg: #c4daee; --paper-ink: #1c1e2e; --paper-dim: #56607a; --paper-stain: rgba(160, 150, 90, .25);
+  --riso: #ff3b5c;     --riso-soft: rgba(255, 59, 92, .55);
+  --chrome-1: #ffffff; --chrome-2: #9fb6d9; --chrome-3: #3a4f78;
+  --beige-1: #ece4cf;  --beige-2: #cfc4a6;  --beige-3: #9d9378;
+  --label: #ffffff;    --label-shadow: rgba(0, 10, 60, .65);
+}
+[data-theme="wizard"] {
+  --sky-top: #1418b4;  --sky-mid: #2430d8;  --sky-haze: #3b49e6;
+  --ground-1: #1f6b2e; --ground-2: #3f9446; --ground-3: #0f3d18;
+  --term-bg: #1b22c4;  --term-fg: #f1f4ff;  --term-dim: #a9b3ff;  --term-hi: #b8ffcf;  --term-line: rgba(241, 244, 255, .8);
+  --paper-bg: #d9dcc4; --paper-ink: #1f2418; --paper-dim: #5c6450; --paper-stain: rgba(90, 110, 60, .25);
+  --riso: #e8dcc0;     --riso-soft: rgba(232, 220, 192, .55);
+  --chrome-1: #ffffff; --chrome-2: #b9c2e8; --chrome-3: #2a3070;
+  --beige-1: #e9e2cc;  --beige-2: #cbbf9f;  --beige-3: #8f8670;
+  --label: #f1f4ff;    --label-shadow: rgba(0, 0, 40, .7);
+}
+[data-theme="riso"] {
+  --sky-top: #a9c8e6;  --sky-mid: #bcd3e8;  --sky-haze: #d6d3a8;
+  --ground-1: #c9c28a; --ground-2: #dcd6a2; --ground-3: #9e9866;
+  --term-bg: #ff2d6f;  --term-fg: #fff5f7;  --term-dim: #ffc2d3;  --term-hi: #ffffff;  --term-line: rgba(255, 245, 247, .8);
+  --paper-bg: #b7d3ec; --paper-ink: #1d1d28; --paper-dim: #4f5870; --paper-stain: rgba(200, 190, 120, .35);
+  --riso: #ff2d6f;     --riso-soft: rgba(255, 45, 111, .55);
+  --chrome-1: #ffffff; --chrome-2: #ffb6c9; --chrome-3: #a0284e;
+  --beige-1: #efe7cf;  --beige-2: #d6caa8;  --beige-3: #a39878;
+  --label: #1d1d28;    --label-shadow: rgba(255, 255, 255, .7);
+}
+[data-theme="phantom"] {
+  --sky-top: #cfc8de;  --sky-mid: #ddd6e8;  --sky-haze: #efe9f2;
+  --ground-1: #8c97ad; --ground-2: #aab3c6; --ground-3: #5e6880;
+  --term-bg: #2c2f4a;  --term-fg: #f0ecf6;  --term-dim: #a9a5c2;  --term-hi: #ff5a6e;  --term-line: rgba(240, 236, 246, .7);
+  --paper-bg: #ebe6f0; --paper-ink: #24202e; --paper-dim: #6b6578; --paper-stain: rgba(150, 140, 170, .25);
+  --riso: #e0243c;     --riso-soft: rgba(224, 36, 60, .5);
+  --chrome-1: #ffffff; --chrome-2: #c9c2d8; --chrome-3: #5a5470;
+  --beige-1: #ebe5d8;  --beige-2: #cfc6b4;  --beige-3: #958c7c;
+  --label: #24202e;    --label-shadow: rgba(255, 255, 255, .75);
+}
+
+/* Back-compat aliases (re-resolved inside any nested [data-theme]) */
+:root, [data-theme] {
+  --accent: var(--term-bg);  --accent-light: var(--term-hi);  --accent-dark: var(--term-bg);  --accent-glow: var(--riso-soft);
+}
+
+:root {
+
+  --font-mono: "IBM Plex Mono", "Menlo", "Consolas", monospace;
+  --font-serif: "IM Fell English", "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-pixel: "VT323", "IBM Plex Mono", monospace;
+  --font: var(--font-mono);
+
+  --ink: var(--paper-ink);
+  --line: currentColor;
+
+  /* Layers */
+  --z-wallpaper: 0;
+  --z-desktop: 10;
+  --z-windows: 100;      /* windows stack upward from here */
+  --z-launcher: 9000;
+  --z-menubar: 9500;
+  --z-menu: 9600;
+  --z-fx: 9800;          /* grain / scanline overlay, pointer-events:none */
+  --z-intro: 10000;
+
+  --menubar-h: 26px;
+  --launcher-h: 64px;
+  --radius: 0px;         /* the look is boxy */
+}
+
+body {
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--sky-top);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px dashed var(--riso); outline-offset: 2px; }
+::selection { background: var(--riso); color: #fff; }
+
+/* ── Shared widgets (any app may use these) ───────────────── */
+
+/* Boxy terminal button. .primary = filled. (.aero-btn kept as an alias.) */
+.btn, .aero-btn {
+  appearance: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 26px;
+  padding: 3px 12px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.btn:hover, .aero-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.btn:active, .aero-btn:active { transform: translate(1px, 1px); }
+.btn.primary, .aero-btn.primary { background: var(--riso); border-color: var(--riso); color: #fff; }
+
+/* Flat terminal panel */
+.term-panel, .aero-panel {
+  background: var(--term-bg);
+  color: var(--term-fg);
+  border: 1px solid var(--term-line);
+  font-family: var(--font-mono);
+}
+
+/* Scrollbars: thin, square */
+.scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: currentColor transparent; }
+.scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.scroll::-webkit-scrollbar-track { background: transparent; border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+.scroll::-webkit-scrollbar-thumb { background: currentColor; border: 3px solid transparent; background-clip: padding-box; }
+
+.noscript { position: fixed; inset: 0; z-index: 99999; padding: 40px; background: #fff; font: 16px/1.5 Georgia, serif; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,136 @@
+/* ── Intro: a beige CRT in the grass boots up, then the camera dives in ── */
+
+#intro {
+  position: fixed; inset: 0;
+  z-index: var(--z-intro);
+  pointer-events: none;
+}
+#intro:empty { display: none; }
+#intro.intro-playing {
+  pointer-events: auto;
+  overflow: hidden;
+  background: var(--sky-top);
+  cursor: default;
+}
+#intro.intro-fading { pointer-events: none; }
+
+/* Camera: holds the world; JS sets the dive transform */
+.intro-cam {
+  position: absolute; inset: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  transition: transform .8s cubic-bezier(.62, 0, .34, 1);
+}
+#intro .intro-bg { position: absolute; inset: 0; }
+.intro-fallback-bg { background: linear-gradient(#0b3bd6, #2a62ea 45%, #b9cdf2 58%, #4f9a2c 59%, #2f6a1c); }
+
+.intro-stage {
+  position: absolute; inset: 0;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: max(2.5vh, 12px);
+}
+
+.crt {
+  position: relative;
+  width: min(620px, 56vw, calc(54vh * 520 / 440));
+  width: min(620px, 56vw, calc(54dvh * 520 / 440));
+  aspect-ratio: 520 / 440;
+  opacity: 0;
+  transform: translate3d(0, 2.5%, 0);
+  transition: opacity .4s ease-out, transform .7s cubic-bezier(.2, .8, .3, 1);
+}
+@media (max-width: 700px) {
+  .crt { width: min(98vw, calc(52dvh * 520 / 440)); }
+}
+#intro.intro-on .crt { opacity: 1; transform: none; }
+.crt-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* LEDs light up at power-on */
+.crt-led, .crt-led2 { transition: fill .2s; }
+.crt-led-glow { opacity: 0; transition: opacity .3s; }
+#intro.intro-power .crt-led { fill: #5dff74; }
+#intro.intro-power .crt-led-glow { opacity: 1; }
+#intro.intro-power .crt-led2 { fill: #ffd36a; }
+
+/* Screen overlay matches the SVG glass rect (158,67 204×156 in 520×440) */
+.crt-screen {
+  position: absolute;
+  left: 30.385%; top: 15.227%;
+  width: 39.231%; height: 35.455%;
+  border-radius: 6.9% / 9%;
+  overflow: hidden;
+  container-type: size;
+  background: #0c1878;
+}
+.crt-screen::before {           /* the phosphor: royal blue, brighter in the middle */
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 85% 80% at 50% 48%, #2b40f0, #1a2bd0 60%, #0f1c9a);
+  opacity: 0;
+  transform: scale(1, .015);
+  filter: brightness(3);
+  transition: opacity .1s linear, transform .3s cubic-bezier(.3, 1.3, .5, 1), filter .5s ease-out;
+}
+#intro.intro-power .crt-screen::before { opacity: 1; transform: none; filter: none; }
+
+.crt-text {
+  position: absolute; inset: 0;
+  margin: 0;
+  padding: 6cqh 7cqw;
+  color: #f3f6ff;
+  font: 500 6.8cqh/1.3 var(--font-mono);
+  letter-spacing: .02em;
+  white-space: pre;
+  overflow: hidden;
+  text-shadow: 0 0 1.4cqh rgba(190, 210, 255, .7);
+  transition: opacity .35s ease;
+}
+.crt-text::after {              /* block cursor */
+  content: "";
+  display: inline-block;
+  width: .6em; height: 1em;
+  margin-left: .1em;
+  vertical-align: -.15em;
+  background: #f3f6ff;
+  animation: crt-blink .5s steps(1) infinite;
+}
+#intro:not(.intro-power) .crt-text::after { visibility: hidden; }
+@keyframes crt-blink { 50% { opacity: 0; } }
+
+.crt-scan {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 40, .22) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+/* CRT glass: curvature shading + a window reflection */
+.crt-glass {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .05) 30%, rgba(255, 255, 255, 0) 31%),
+    radial-gradient(ellipse 115% 110% at 50% 50%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 30, .45) 100%);
+  pointer-events: none;
+  transition: opacity .5s ease;
+}
+
+/* The dive */
+#intro.intro-zoom .crt-text { opacity: 0; }
+#intro.intro-zoom .crt-glass, #intro.intro-zoom .crt-scan { opacity: 0; transition: opacity .45s ease; }
+
+/* Skip: boxy mono */
+.intro-skip {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 2;
+  min-height: 28px;
+  padding: 4px 12px;
+  color: #fff;
+  background: rgba(8, 20, 90, .55);
+  border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, .3);
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: .14em;
+}
+.intro-skip:hover { background: #fff; color: #1530c8; }
+.intro-skip span { font-size: 9px; letter-spacing: -1px; }
+#intro.intro-zoom .intro-skip { opacity: 0; transition: opacity .2s; }

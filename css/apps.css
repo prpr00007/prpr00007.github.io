@@ -1,0 +1,496 @@
+/* ── Apps: Music, Brick, Settings (Control Panel), Trash, iPod ─────────
+ * Everything is drawn from the theme tokens in base.css so a theme switch
+ * re-tints live. Terminal look: flat --term-bg, mono text, 1px lines,
+ * inverse-video selection, hard offset shadows.
+ */
+
+.mus-root, .set-root, .trs-root, .brk-root, .ipd-root {
+  --app-line: var(--term-line);
+  --app-faint: color-mix(in srgb, var(--term-fg) 14%, transparent);
+  --app-shadow: 4px 4px 0 rgba(0, 0, 0, .35);
+  font-family: var(--font-mono);
+  color: var(--term-fg);
+  background: var(--term-bg);
+}
+
+@keyframes app-blink { 50% { opacity: 0; } }
+
+/* ════════════════════════ Music ════════════════════════ */
+
+.win-music .mus-root {
+  height: 100%;
+  display: flex; flex-direction: column;
+  container-type: inline-size;
+  outline: none;
+}
+
+.win-music .mus-top {
+  flex: none;
+  display: flex; align-items: stretch; gap: 14px;
+  padding: 16px 14px 10px;
+}
+
+/* Dithered cover */
+.win-music .mus-art {
+  flex: none; position: relative; align-self: center;
+  width: 104px; height: 104px;
+  border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  background: var(--term-bg);
+}
+.win-music .mus-art-cv {
+  display: block; width: 100%; height: 100%;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+.win-music .mus-art-tag {
+  position: absolute; left: -1px; bottom: -1px;
+  padding: 1px 5px 0;
+  font: 13px/1 var(--font-pixel); letter-spacing: .06em;
+  color: var(--term-bg); background: var(--term-fg);
+}
+.win-music .mus-is-playing .mus-art::after {
+  /* little spinning "disc" tick in the corner */
+  content: "◐"; position: absolute; top: 3px; right: 5px;
+  font: 14px/1 var(--font-mono); color: var(--term-fg);
+  mix-blend-mode: difference;
+  animation: mus-spin 1.2s steps(4) infinite;
+}
+@keyframes mus-spin { to { transform: rotate(360deg); } }
+
+/* Now-playing readout: a box-drawing frame with a legend cut into it */
+.win-music .mus-readout {
+  position: relative; flex: 1; min-width: 0;
+  display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  padding: 12px 12px 9px;
+  border: 1px solid var(--app-line);
+  outline: 1px solid var(--app-faint); outline-offset: 2px;
+}
+.win-music .mus-legend, .win-music .mus-idx {
+  position: absolute; top: -8px;
+  padding: 0 4px;
+  font: 15px/15px var(--font-pixel); letter-spacing: .04em;
+  background: var(--term-bg);
+}
+.win-music .mus-legend { left: 10px; }
+.win-music .mus-idx { right: 10px; color: var(--term-dim); }
+.win-music .mus-is-playing .mus-legend { color: var(--term-hi); }
+.win-music .mus-title {
+  font: 34px/.95 var(--font-pixel); letter-spacing: .01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-transform: lowercase;
+}
+.win-music .mus-sub {
+  font-size: 11.5px; color: var(--term-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.win-music .mus-ar { color: var(--term-fg); }
+.win-music .mus-sl { color: var(--riso); }
+.win-music .mus-time {
+  display: flex; align-items: baseline; gap: 7px;
+  margin-top: 3px;
+  font: 18px/1 var(--font-pixel); font-variant-numeric: tabular-nums;
+}
+.win-music .mus-state {
+  margin-right: auto;
+  padding: 1px 5px 0; font-size: 14px; letter-spacing: .08em;
+  color: var(--term-bg); background: var(--term-dim);
+}
+.win-music .mus-is-playing .mus-state { background: var(--term-hi); }
+.win-music .mus-arrow { color: var(--term-hi); }
+.win-music .mus-rem { color: var(--term-dim); }
+
+/* Block progress bar: [██████░░░░░░] made of CSS cells, snapped in JS */
+.win-music .mus-bar {
+  display: flex; align-items: center; gap: 3px;
+  height: 22px; margin-top: 2px;
+  font: 20px/1 var(--font-pixel);
+  cursor: pointer; touch-action: none; outline: none;
+}
+.win-music .mus-bar:focus-visible { outline: 2px dashed var(--riso); outline-offset: 2px; }
+.win-music .mus-br { flex: none; color: var(--term-dim); }
+.win-music .mus-track {
+  --mus-cell: 8px;
+  position: relative; flex: 1; min-width: 0; height: 12px;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--mus-cell) - 2px), transparent calc(var(--mus-cell) - 2px) var(--mus-cell)) 0 0 / var(--mus-cells-w, 100%) 100% no-repeat;
+          mask: repeating-linear-gradient(90deg, #000 0 calc(var(--mus-cell) - 2px), transparent calc(var(--mus-cell) - 2px) var(--mus-cell)) 0 0 / var(--mus-cells-w, 100%) 100% no-repeat;
+  /* unfilled cells: a ░ checker */
+  background: repeating-conic-gradient(color-mix(in srgb, var(--term-dim) 55%, transparent) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+}
+.win-music .mus-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+  background: var(--term-fg);
+}
+.win-music .mus-is-playing .mus-fill { background: var(--term-hi); }
+.win-music .mus-bar:hover .mus-br, .win-music .mus-bar.mus-seeking .mus-br { color: var(--term-hi); }
+
+.win-music .mus-viz {
+  flex: none; align-self: stretch;
+  width: 96px; min-height: 84px;
+  display: block;
+  border: 1px dashed var(--app-faint);
+  padding: 0;
+}
+
+/* Transport row */
+.win-music .mus-ctl {
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap;
+  padding: 6px 14px 10px;
+  border-bottom: 1px solid var(--app-line);
+}
+.win-music .mus-transport { display: flex; align-items: center; gap: 6px; }
+.win-music .mus-btn {
+  appearance: none;
+  display: inline-flex; align-items: center; gap: 3px;
+  height: 30px; padding: 0 8px;
+  font: 22px/1 var(--font-pixel);
+  color: var(--term-fg); background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.win-music .mus-btn svg { width: 13px; height: 13px; fill: currentColor; display: block; }
+.win-music .mus-btn:hover { border-color: var(--app-line); }
+.win-music .mus-btn:active { transform: translate(1px, 1px); }
+.win-music .mus-play { padding: 0 12px; border-color: var(--app-line); box-shadow: 3px 3px 0 rgba(0, 0, 0, .35); }
+.win-music .mus-play svg { width: 15px; height: 15px; }
+.win-music .mus-play.mus-on { color: var(--term-bg); background: var(--term-fg); }
+.win-music .mus-play:active { box-shadow: 2px 2px 0 rgba(0, 0, 0, .35); }
+
+/* Volume: thin line, square thumb */
+.win-music .mus-vol { display: flex; align-items: center; gap: 8px; font: 16px/1 var(--font-pixel); color: var(--term-dim); }
+.win-music .mus-vol-num { min-width: 3ch; color: var(--term-fg); font-variant-numeric: tabular-nums; }
+.win-music .mus-vol-range {
+  -webkit-appearance: none; appearance: none;
+  width: 110px; height: 18px; margin: 0; background: transparent; cursor: pointer;
+}
+.win-music .mus-vol-range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: linear-gradient(90deg, var(--term-fg) var(--mus-v, 80%), var(--term-dim) var(--mus-v, 80%));
+}
+.win-music .mus-vol-range::-moz-range-track { height: 1px; background: var(--term-dim); }
+.win-music .mus-vol-range::-moz-range-progress { height: 1px; background: var(--term-fg); }
+.win-music .mus-vol-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 10px; height: 10px; margin-top: -4.5px;
+  border-radius: 0; border: 1px solid var(--term-bg);
+  background: var(--term-fg); box-shadow: 2px 2px 0 rgba(0, 0, 0, .35);
+}
+.win-music .mus-vol-range::-moz-range-thumb {
+  width: 10px; height: 10px; border-radius: 0; border: 1px solid var(--term-bg); background: var(--term-fg);
+}
+.win-music .mus-vol-range:focus-visible { outline: 2px dashed var(--riso); outline-offset: 2px; }
+
+/* Song list: terminal table, inverse-video selection */
+.win-music .mus-list { flex: 1; min-height: 0; color: var(--term-fg); }
+.win-music .mus-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+.win-music .mus-table th {
+  position: sticky; top: 0; z-index: 1;
+  text-align: left; font: 15px/1 var(--font-pixel); letter-spacing: .08em;
+  color: var(--term-dim);
+  padding: 7px 8px 5px;
+  background: var(--term-bg);
+  border-bottom: 1px dashed var(--app-line);
+}
+.win-music .mus-table td { border: 0; padding: 5px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-music .mus-c-n { width: 52px; color: var(--term-dim); font-variant-numeric: tabular-nums; }
+.win-music .mus-mark { display: inline-block; width: 1.2ch; color: var(--term-hi); }
+.win-music .mus-is-playing .mus-now .mus-mark { animation: app-blink 1s steps(1) infinite; }
+.win-music .mus-c-t { width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+.win-music th.mus-c-t { text-align: right; }
+.win-music .mus-table tbody tr { cursor: default; }
+.win-music .mus-table tbody tr:hover { background: var(--app-faint); }
+.win-music .mus-table tbody tr.mus-now .mus-c-ti { color: var(--term-hi); }
+.win-music .mus-table tbody tr.mus-sel,
+.win-music .mus-table tbody tr.mus-sel td,
+.win-music .mus-table tbody tr.mus-sel .mus-c-ti,
+.win-music .mus-table tbody tr.mus-sel .mus-mark { color: var(--term-bg); background: var(--term-fg); }
+.win-music .mus-empty { padding: 30px; text-align: center; color: var(--term-dim); }
+
+/* Narrow window / phone: stacked */
+@container (max-width: 560px) {
+  .win-music .mus-top { flex-wrap: wrap; }
+  .win-music .mus-art { width: 84px; height: 84px; }
+  .win-music .mus-viz { width: 100%; min-height: 38px; height: 38px; order: 3; flex-basis: 100%; }
+  .win-music .mus-c-al { display: none; }
+}
+@container (max-width: 400px) {
+  .win-music .mus-top { flex-direction: column; align-items: stretch; }
+  .win-music .mus-art { width: 72px; height: 72px; position: absolute; opacity: 0; pointer-events: none; }
+  .win-music .mus-title { font-size: 30px; }
+  .win-music .mus-ctl { justify-content: center; }
+  .win-music .mus-vol { flex-basis: 100%; justify-content: center; }
+  .win-music .mus-vol-range { flex: 1; max-width: 220px; }
+  .win-music .mus-c-ar { display: none; }
+}
+@media (max-width: 700px) {
+  .win-music .mus-btn { height: 44px; padding: 0 12px; font-size: 28px; }
+  .win-music .mus-btn svg { width: 16px; height: 16px; }
+  .win-music .mus-table { font-size: 14px; }
+  .win-music .mus-table td { padding: 11px 8px; }
+  .win-music .mus-bar { height: 30px; }
+  .win-music .mus-track { height: 14px; }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 700px) {
+    .win-music .mus-top { flex-wrap: wrap; }
+    .win-music .mus-viz { width: 100%; height: 38px; min-height: 38px; flex-basis: 100%; }
+  }
+}
+
+/* ════════════════════════ Brick ════════════════════════ */
+
+.win-brick .brk-root { height: 100%; display: flex; background: #000; }
+.win-brick .brk-canvas {
+  flex: 1; width: 100%; height: 100%; min-height: 0; display: block;
+  touch-action: none; outline: none; cursor: none;
+}
+.win-brick .brk-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--riso); }
+
+/* ════════════════════ Settings (Control Panel) ════════════════════ */
+
+.win-settings .set-root {
+  min-height: 100%;
+  padding: 18px 16px 16px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.win-settings .set-sec { position: relative; }
+.win-settings .set-h {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 6px;
+  font: 18px/1 var(--font-pixel); font-weight: normal; letter-spacing: .1em;
+  color: var(--term-fg);
+}
+.win-settings .set-h::before { content: "──"; color: var(--term-dim); letter-spacing: 0; }
+.win-settings .set-h::after { content: ""; flex: 1; height: 0; border-top: 1px solid var(--app-line); }
+.win-settings .set-note { margin: 0 0 10px; font-size: 11.5px; line-height: 1.45; color: var(--term-dim); }
+.win-settings .set-row .set-note { margin: 0; }
+.win-settings .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; }
+.win-settings .set-row-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.win-settings .btn { color: var(--term-fg); }
+.win-settings .btn.primary, .win-trash .btn.primary {
+  color: var(--term-bg); background: var(--term-fg); border-color: var(--term-fg);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, .35);
+}
+.win-settings .btn.primary:hover, .win-trash .btn.primary:not(:disabled):hover { background: var(--term-hi); border-color: var(--term-hi); }
+
+/* Theme cards */
+.win-settings .set-themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.win-settings .set-theme {
+  appearance: none; position: relative;
+  display: flex; flex-direction: column; gap: 0;
+  padding: 0; text-align: left; cursor: pointer;
+  color: var(--term-fg); background: var(--term-bg);
+  border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  transition: transform .12s, box-shadow .12s;
+}
+.win-settings .set-theme:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 rgba(0, 0, 0, .35); }
+.win-settings .set-theme:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 rgba(0, 0, 0, .35); }
+.win-settings .set-theme.set-on { outline: 2px dashed var(--set-frame, var(--riso)); outline-offset: 4px; }
+html[data-theme="riso"] .win-settings { --set-frame: var(--term-fg); }
+.win-settings .set-thumb {
+  position: relative; display: block; width: 100%; aspect-ratio: 2 / 1; overflow: hidden;
+  background: var(--term-bg) center / cover no-repeat;
+  border-bottom: 1px solid var(--app-line);
+}
+.win-settings .set-thumb > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.win-settings .set-thumb-fb .set-fb-orb {
+  inset: auto; left: 62%; top: 18%; width: 22%; height: auto; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 8%, transparent 9%),
+              linear-gradient(#fff, var(--o) 50%, #222 52%, var(--o));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .25);
+}
+.win-settings .set-theme.set-on .set-thumb::after {
+  content: "◉ ACTIVE"; position: absolute; inset: auto auto 6px 6px; width: auto; height: auto;
+  padding: 2px 6px 1px; font: 14px/1 var(--font-pixel); letter-spacing: .08em;
+  color: #fff; background: var(--riso);
+}
+.win-settings .set-theme-meta { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 9px; }
+.win-settings .set-theme-name { font: 22px/1 var(--font-pixel); letter-spacing: .06em; }
+.win-settings .set-theme-n { color: var(--term-dim); font-size: 16px; }
+.win-settings .set-theme-mood { font-size: 11px; line-height: 1.4; color: var(--term-dim); min-height: 2.8em; }
+.win-settings .set-theme-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.win-settings .set-inks { display: flex; gap: 0; }
+.win-settings .set-inks i { display: block; width: 12px; height: 12px; border: 1px solid var(--app-line); margin-right: -1px; }
+.win-settings .set-theme-state { font: 15px/1 var(--font-pixel); letter-spacing: .08em; color: var(--term-dim); }
+.win-settings .set-theme.set-on .set-theme-state { color: var(--term-hi); }
+
+/* Sound switch: [ ON ] / [ OFF ] with a square knob */
+.win-settings .set-switch {
+  appearance: none; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 28px; padding: 0 8px 0 4px; cursor: pointer;
+  color: var(--term-fg); background: transparent;
+  border: 1px solid var(--app-line);
+}
+.win-settings .set-sw-box {
+  position: relative; display: block; width: 34px; height: 18px;
+  border: 1px solid var(--term-fg);
+  background: repeating-linear-gradient(90deg, var(--app-faint) 0 2px, transparent 2px 4px);
+}
+.win-settings .set-sw-knob {
+  position: absolute; top: 2px; left: 2px; width: 12px; height: 12px;
+  background: var(--term-dim);
+  transition: transform .15s steps(3);
+}
+.win-settings .set-switch.set-on .set-sw-box { background: var(--term-fg); }
+.win-settings .set-switch.set-on .set-sw-knob { transform: translateX(16px); background: var(--term-bg); }
+.win-settings .set-sw-txt { min-width: 7ch; font: 18px/1 var(--font-pixel); letter-spacing: .04em; }
+.win-settings .set-switch.set-on .set-sw-txt { color: var(--term-hi); }
+
+/* About: system-info readout */
+.win-settings .set-about {
+  position: relative;
+  display: flex; align-items: center; gap: 16px;
+  margin-top: auto;
+  padding: 16px 14px 12px;
+  border: 1px solid var(--app-line);
+  outline: 1px solid var(--app-faint); outline-offset: 2px;
+}
+.win-settings .set-about-legend {
+  position: absolute; top: -8px; left: 10px; padding: 0 4px;
+  font: 15px/15px var(--font-pixel); letter-spacing: .04em; background: var(--term-bg);
+}
+.win-settings .set-about-logo { flex: none; width: 56px; height: 56px; filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .35)); }
+.win-settings .set-about-logo svg { width: 100%; height: 100%; display: block; }
+.win-settings .set-about-p {
+  display: grid; place-items: center; width: 56px; height: 56px;
+  font: 40px/1 var(--font-pixel); border: 1px solid var(--app-line);
+}
+.win-settings .set-about-text { margin: 0; display: grid; gap: 2px; font: 17px/1.1 var(--font-pixel); letter-spacing: .04em; }
+.win-settings .set-about-text > div { display: flex; gap: 6px; }
+.win-settings .set-about-text dt { color: var(--term-dim); min-width: 11ch; }
+.win-settings .set-about-text dt::after { content: ":"; }
+.win-settings .set-about-text dd { margin: 0; }
+.win-settings .set-about-text > div:first-child dd { color: var(--term-hi); }
+
+@media (max-width: 700px) {
+  .win-settings .set-root { padding: 18px 12px 20px; }
+  .win-settings .set-themes { gap: 12px; }
+  .win-settings .set-theme-mood { display: none; }
+  .win-settings .set-row-ctl { width: 100%; }
+  .win-settings .set-row-ctl .btn { min-height: 40px; }
+  .win-settings .set-switch { min-height: 40px; }
+}
+@media (max-width: 380px) {
+  .win-settings .set-themes { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .win-settings .set-inks { display: none; }
+  .win-settings .set-about-logo { display: none; }
+}
+
+/* ════════════════════════ Trash ════════════════════════ */
+
+.win-trash .trs-toolbar {
+  flex: 1; width: 100%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+}
+.win-trash .trs-count { font-size: 11px; color: var(--term-dim, currentColor); }
+.win-trash .trs-empty-btn { text-transform: none; font-family: var(--font-mono); }
+.win-trash .trs-empty-btn:disabled { opacity: .45; cursor: default; }
+
+.win-trash .trs-root {
+  position: relative; min-height: 100%;
+  padding: 12px 14px 16px;
+  font-size: 12px;
+}
+.win-trash .trs-cmd { margin: 0 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-trash .trs-ps { color: var(--term-hi); }
+.win-trash .trs-head, .win-trash .trs-item {
+  display: grid; grid-template-columns: 11ch 5ch 13ch minmax(0, 1fr); gap: 0 14px; align-items: center;
+}
+.win-trash .trs-head {
+  padding: 0 6px 4px;
+  font: 14px/1 var(--font-pixel); letter-spacing: .08em; color: var(--term-dim);
+  border-bottom: 1px dashed var(--app-line);
+  margin-bottom: 4px;
+}
+.win-trash .trs-item {
+  position: relative; padding: 3px 6px; outline: none; cursor: default;
+  color: var(--term-fg);
+}
+.win-trash .trs-perm, .win-trash .trs-date { color: var(--term-dim); }
+.win-trash .trs-size { text-align: right; font-variant-numeric: tabular-nums; }
+.win-trash .trs-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.win-trash .trs-fn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-trash .trs-ico { flex: none; width: 18px; height: 18px; }
+.win-trash .trs-ico svg { width: 100%; height: 100%; display: block; }
+.win-trash .trs-item:hover { background: var(--app-faint); }
+.win-trash .trs-item.trs-sel, .win-trash .trs-item.trs-sel span { color: var(--term-bg); background: var(--term-fg); }
+.win-trash .trs-item:focus-visible { outline: 1px dashed var(--riso); outline-offset: -1px; }
+.win-trash .trs-item.trs-gone { animation: trs-gone .32s steps(4) both; pointer-events: none; }
+@keyframes trs-gone {
+  0%   { opacity: 1; transform: none; }
+  50%  { opacity: .7; transform: translateX(6px); filter: none; }
+  75%  { opacity: .4; transform: translateX(-3px); }
+  100% { opacity: 0; transform: translateX(12px); }
+}
+
+/* `cat` popup */
+.win-trash .trs-pop {
+  position: relative; z-index: 2;
+  margin: 6px 6px 8px 24px; max-width: 380px;
+  padding: 12px 12px 10px;
+  color: var(--term-fg); background: var(--term-bg);
+  border: 1px solid var(--term-fg);
+  box-shadow: var(--app-shadow);
+  animation: trs-pop .18s steps(3) both;
+}
+.win-trash .trs-pop::before {
+  content: ""; position: absolute; left: 14px; top: -7px; width: 1px; height: 6px;
+  border-left: 1px dashed var(--term-fg);
+}
+.win-trash .trs-pop-bar {
+  position: absolute; top: -8px; left: 22px; padding: 0 4px;
+  font: 15px/15px var(--font-pixel); background: var(--term-bg); color: var(--term-hi);
+  max-width: calc(100% - 40px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.win-trash .trs-pop-cmd { color: var(--term-dim); margin-bottom: 4px; }
+.win-trash .trs-pop-out { line-height: 1.45; min-height: 1.45em; }
+.win-trash .trs-pop-out::after { content: "█"; margin-left: 2px; animation: app-blink 1s steps(1) infinite; }
+.win-trash .trs-pop.trs-out { opacity: 0; transition: opacity .3s steps(3); }
+@keyframes trs-pop { from { opacity: 0; transform: translateY(-4px); } }
+
+/* rm -rf log */
+.win-trash .trs-log:empty { display: none; }
+.win-trash .trs-log { margin-top: 8px; line-height: 1.5; }
+.win-trash .trs-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: trs-line .1s steps(1) both; }
+.win-trash .trs-hl { color: var(--term-hi); }
+.win-trash .trs-dim { color: var(--term-dim); }
+@keyframes trs-line { from { opacity: 0; } }
+
+.win-trash .trs-empty { display: none; margin-top: 10px; }
+.win-trash .trs-empty p { margin: 0 0 4px; }
+.win-trash .trs-empty-msg { font: 26px/1.1 var(--font-pixel); color: var(--term-fg); }
+.win-trash .trs-cursor { animation: app-blink 1s steps(1) infinite; }
+.win-trash .trs-is-empty .trs-empty { display: block; }
+.win-trash .trs-is-empty .trs-list,
+.win-trash .trs-is-empty .trs-head,
+.win-trash .trs-is-empty > .trs-cmd { display: none; }
+
+@media (max-width: 700px) {
+  .win-trash .trs-head, .win-trash .trs-item { grid-template-columns: 5ch minmax(0, 1fr); }
+  .win-trash .trs-perm, .win-trash .trs-date, .win-trash .trs-head span:nth-child(1), .win-trash .trs-head .trs-h-date { display: none; }
+  .win-trash .trs-item { padding: 10px 6px; font-size: 14px; }
+  .win-trash .trs-pop { margin-left: 12px; }
+}
+
+/* ════════════════════════ iPod ════════════════════════ */
+
+.win-ipod .ipd-root {
+  height: 100%; display: flex; flex-direction: column;
+  background:
+    linear-gradient(var(--app-faint) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, var(--app-faint) 1px, transparent 1px) 0 0 / 16px 16px,
+    #000;
+}
+.win-ipod .ipd-cap {
+  flex: none; display: block; padding: 5px 10px 3px;
+  font: 14px/1 var(--font-pixel); letter-spacing: .06em; text-align: center;
+  color: var(--term-dim); background: var(--term-bg);
+  border-bottom: 1px solid var(--app-line);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.win-ipod .ipd-cap-t { color: var(--term-fg); }
+.win-ipod .ipd-cap-b { order: 2; border-bottom: 0; border-top: 1px solid var(--app-line); }
+.win-ipod .ipd-frame { order: 1; flex: 1; width: 100%; min-height: 0; border: 0; display: block; background: transparent; }
+@media (max-width: 700px) { .win-ipod .ipd-cap { display: none; } }
