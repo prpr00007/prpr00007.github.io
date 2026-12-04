@@ -294,14 +294,8 @@
     if (host && !host.classList.contains('intro-fading')) fadeOut(220);
   }
 
+  // Plays on every page load (Skip / any key still cuts it short).
   function play() {
-    let seen = false;
-    try { seen = !!OS.settings.get('introSeen'); } catch {}
-    if (seen) {
-      const host = root();
-      if (host) { host.innerHTML = ''; host.className = ''; host.setAttribute('aria-hidden', 'true'); }
-      return;
-    }
     run();
   }
 
