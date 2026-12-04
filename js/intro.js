@@ -281,7 +281,12 @@
     later(30, () => host.classList.add('intro-on'));
     later(260, () => host.classList.add('intro-power'));
     const typed = pre ? typeOut(pre, text, 420) : 1800;
-    later(typed + 60, () => { host.classList.add('intro-done-typing'); waiting = true; });
+    later(typed + 60, () => {
+      host.classList.add('intro-done-typing');
+      waiting = true;
+      // If the browser paused the fade-in (e.g. a background tab), make sure the CRT is showing by the prompt.
+      host.querySelector('.crt')?.getAnimations?.().forEach(a => { try { a.finish(); } catch {} });
+    });
   }
 
   // The visitor pressed a key or tapped: chime, dive into the screen, reveal the desktop.

@@ -35,7 +35,13 @@
   width: min(620px, 56vw, calc(54vh * 520 / 440));
   width: min(620px, 56vw, calc(54dvh * 520 / 440));
   aspect-ratio: 520 / 440;
-  /* No fade-in: an animated opacity layer here was sometimes left unpainted under the field. */
+}
+/* Fade + rise in once. A keyframe animation (not a transition) so nothing is
+   left holding the CRT at opacity 0 or on a stale layer once it finishes. */
+#intro.intro-playing .crt { animation: crt-in .6s cubic-bezier(.2, .8, .3, 1) .03s backwards; }
+@keyframes crt-in {
+  from { opacity: 0; transform: translateY(2.5%); }
+  to   { opacity: 1; transform: none; }
 }
 @media (max-width: 700px) {
   .crt { width: min(98vw, calc(52dvh * 520 / 440)); }
